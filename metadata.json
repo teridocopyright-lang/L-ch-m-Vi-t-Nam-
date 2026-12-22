@@ -1,0 +1,6 @@
+{
+  "name": "Lịch Âm",
+  "description": "Lịch âm Việt Nam chính xác với giờ hoàng đạo, tiết khí, đổi ngày dương - âm và widget màn hình chính tùy biến.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,18 @@
+<resources>
+    <string name="app_name">Lịch Âm</string>
+    <string name="widget_day_label">Lịch Âm Ngày (2×2)</string>
+    <string name="widget_day_description">Hiển thị ngày dương lịch, âm lịch, Can Chi và trạng thái Hoàng Đạo hôm nay.</string>
+    <string name="widget_wide_label">Lịch Âm Chi Tiết (4×2)</string>
+    <string name="widget_wide_description">Hiển thị đầy đủ ngày dương/âm, Can Chi, tiết khí và các giờ Hoàng Đạo trong ngày.</string>
+    <string name="nav_today">Hôm nay</string>
+    <string name="nav_month">Lịch tháng</string>
+    <string name="nav_converter">Đổi ngày</string>
+    <string name="nav_widget">Widget</string>
+    <string name="cd_prev_day">Ngày trước</string>
+    <string name="cd_next_day">Ngày sau</string>
+    <string name="cd_prev_month">Tháng trước</string>
+    <string name="cd_next_month">Tháng sau</string>
+    <string name="cd_hero_art">Tranh thủy mặc bình minh và trăng lưỡi liềm</string>
+    <string name="cd_widget_backdrop">Ảnh nền xem trước widget</string>
+    <string name="cd_moon_phase">Hình ảnh pha mặt trăng</string>
+</resources>
