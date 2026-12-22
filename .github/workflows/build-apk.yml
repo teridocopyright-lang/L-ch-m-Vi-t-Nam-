@@ -31,7 +31,18 @@ jobs:
           java-version: "21"
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
+        with:
+          packages: "platform-tools"
+
+      - name: Install Android 37 SDK & accept licenses
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "platforms;android-37.0" "build-tools;37.0.0" "platform-tools"
+          if [ -d "$SDK_ROOT/platforms/android-37.0" ] && [ ! -e "$SDK_ROOT/platforms/android-37" ]; then
+            ln -s "$SDK_ROOT/platforms/android-37.0" "$SDK_ROOT/platforms/android-37"
+          fi
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -39,9 +50,10 @@ jobs:
       - name: Prepare debug keystore
         run: |
           if [ ! -f debug.keystore ]; then
-            if [ -s debug.keystore.base64 ]; then
-              base64 -d debug.keystore.base64 > debug.keystore
+            if [ -s debug.keystore.base64 ] && base64 -di debug.keystore.base64 > debug.keystore 2>/dev/null; then
+              echo "Decoded debug.keystore from debug.keystore.base64"
             else
+              rm -f debug.keystore
               keytool -genkey -v -keystore debug.keystore \
                 -storepass android -alias androiddebugkey -keypass android \
                 -keyalg RSA -keysize 2048 -validity 10000 \
@@ -51,10 +63,15 @@ jobs:
 
       - name: Build debug APK
         run: |
+          sed -i 's/\r$//' gradlew
           chmod +x gradlew
-          ./gradlew :app:assembleDebug --no-daemon
+          ./gradlew :app:assembleDebug \
+            --no-daemon \
+            --stacktrace \
+            -Dorg.gradle.jvmargs="-Xmx3g -Dfile.encoding=UTF-8" \
+            -Dorg.gradle.configuration-cache=false
 
-      - name: Rename APK
+      - name: Prepare APK filename
         run: |
           cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/LichAm-debug.apk
 
