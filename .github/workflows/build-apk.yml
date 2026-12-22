@@ -44,8 +44,15 @@ jobs:
             ln -s "$SDK_ROOT/platforms/android-37.0" "$SDK_ROOT/platforms/android-37"
           fi
 
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+      - name: Cache Gradle packages
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties', 'gradle/libs.versions.toml') }}
+          restore-keys: |
+            ${{ runner.os }}-gradle-
 
       - name: Prepare debug keystore
         run: |
@@ -65,11 +72,35 @@ jobs:
         run: |
           sed -i 's/\r$//' gradlew
           chmod +x gradlew
-          ./gradlew :app:assembleDebug \
+          echo "=== Repo check ==="
+          ls -la
+          ls -la gradle/wrapper/ || true
+          if ! ./gradlew :app:assembleDebug \
             --no-daemon \
+            --no-configuration-cache \
             --stacktrace \
-            -Dorg.gradle.jvmargs="-Xmx3g -Dfile.encoding=UTF-8" \
-            -Dorg.gradle.configuration-cache=false
+            -Dorg.gradle.jvmargs="-Xmx3g -Dfile.encoding=UTF-8" > build.log 2>&1; then
+            echo "::group::Full Gradle log"
+            cat build.log
+            echo "::endgroup::"
+            echo "=== ERROR SUMMARY ==="
+            SUMMARY="$(awk '/^FAILURE:/,/^\* Try:/' build.log || true)"
+            CAUSES="$(grep -m 12 -E '^(Caused by:|e: |Error:)' build.log || true)"
+            if [ -z "$SUMMARY" ] && [ -z "$CAUSES" ]; then
+              SUMMARY="$(tail -n 40 build.log)"
+            fi
+            echo "$SUMMARY"
+            echo "$CAUSES"
+            {
+              echo "### Lỗi build APK"
+              echo '```text'
+              echo "$SUMMARY"
+              echo "$CAUSES"
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          tail -n 20 build.log
 
       - name: Prepare APK filename
         run: |
