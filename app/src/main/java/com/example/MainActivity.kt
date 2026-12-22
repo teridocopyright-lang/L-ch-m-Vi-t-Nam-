@@ -20,10 +20,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Cake
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.SwapHoriz
 import androidx.compose.material.icons.outlined.Today
 import androidx.compose.material.icons.outlined.Widgets
+import androidx.compose.material.icons.rounded.Cake
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.Today
@@ -48,9 +50,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.ui.AppTab
 import com.example.ui.LunarViewModel
+import com.example.ui.screens.AgeScreen
 import com.example.ui.screens.ConverterScreen
 import com.example.ui.screens.MonthScreen
 import com.example.ui.screens.TodayScreen
@@ -124,6 +128,7 @@ private val NAV_ITEMS = listOf(
   NavDestination(AppTab.TODAY, R.string.nav_today, Icons.Rounded.Today, Icons.Outlined.Today, "nav_today"),
   NavDestination(AppTab.MONTH, R.string.nav_month, Icons.Rounded.CalendarMonth, Icons.Outlined.CalendarMonth, "nav_month"),
   NavDestination(AppTab.CONVERTER, R.string.nav_converter, Icons.Rounded.SwapHoriz, Icons.Outlined.SwapHoriz, "nav_converter"),
+  NavDestination(AppTab.AGE, R.string.nav_age, Icons.Rounded.Cake, Icons.Outlined.Cake, "nav_age"),
   NavDestination(AppTab.WIDGET, R.string.nav_widget, Icons.Rounded.Widgets, Icons.Outlined.Widgets, "nav_widget"),
 )
 
@@ -164,7 +169,14 @@ private fun LichAmApp(viewModel: LunarViewModel) {
                     contentDescription = stringResource(dest.labelRes),
                   )
                 },
-                label = { Text(stringResource(dest.labelRes), maxLines = 1) },
+                label = {
+                  Text(
+                    text = stringResource(dest.labelRes),
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis,
+                  )
+                },
                 modifier = Modifier.testTag(dest.testTag),
               )
             }
@@ -254,6 +266,15 @@ private fun LichAmApp(viewModel: LunarViewModel) {
             upcomingHolidays = state.upcomingHolidays,
             onSetMode = { viewModel.setConverterMode(it) },
             onUpdateDate = { d, m, y, leap -> viewModel.updateConverterDate(d, m, y, leap) },
+            onOpenOnToday = { viewModel.selectDate(it, navigateToToday = true) },
+            modifier = Modifier.weight(1f),
+          )
+
+          AppTab.AGE -> AgeScreen(
+            state = state.age,
+            today = state.today,
+            onSetInputMode = { viewModel.setAgeInputMode(it) },
+            onUpdateBirthDate = { d, m, y, leap -> viewModel.updateAgeDate(d, m, y, leap) },
             onOpenOnToday = { viewModel.selectDate(it, navigateToToday = true) },
             modifier = Modifier.weight(1f),
           )

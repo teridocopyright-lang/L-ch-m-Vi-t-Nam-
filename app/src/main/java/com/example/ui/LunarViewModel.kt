@@ -2,6 +2,8 @@ package com.example.ui
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
+import com.example.lunar.AgeCalculator
+import com.example.lunar.AgeResult
 import com.example.lunar.DayDetail
 import com.example.lunar.HolidayItem
 import com.example.lunar.LunarCalendar
@@ -22,6 +24,7 @@ enum class AppTab(val route: String) {
   TODAY("today"),
   MONTH("month"),
   CONVERTER("converter"),
+  AGE("age"),
   WIDGET("widget"),
 }
 
@@ -57,6 +60,41 @@ data class ConverterState(
     }
 }
 
+data class AgeState(
+  val inputIsSolar: Boolean = true,
+  val day: Int = 1,
+  val month: Int = 1,
+  val year: Int = 2000,
+  val isLeapMonth: Boolean = false,
+) {
+  val leapMonthOfYear: Int?
+    get() = LunarCalendar.getLeapMonthOfYear(year)
+
+  val maxDay: Int
+    get() = if (inputIsSolar) {
+      LunarCalendar.daysInSolarMonth(year, month)
+    } else {
+      val validLeap = isLeapMonth && leapMonthOfYear == month
+      val firstOfMonth = LunarCalendar.convertLunar2Solar(1, month, year, validLeap)
+      if (firstOfMonth != null) LunarCalendar.getLunarMonthLength(firstOfMonth) else 30
+    }
+
+  fun resolveBirthSolar(): SimpleDate? {
+    val safeDay = day.coerceIn(1, maxDay)
+    return if (inputIsSolar) {
+      SimpleDate(year, month, safeDay)
+    } else {
+      val validLeap = isLeapMonth && leapMonthOfYear == month
+      LunarCalendar.convertLunar2Solar(safeDay, month, year, validLeap)
+    }
+  }
+
+  fun calculate(referenceDate: SimpleDate): AgeResult? {
+    val birthSolar = resolveBirthSolar() ?: return null
+    return AgeCalculator.calculate(birthSolar, referenceDate)
+  }
+}
+
 data class LunarUiState(
   val currentTab: AppTab = AppTab.TODAY,
   val today: SimpleDate = SimpleDate.today(),
@@ -78,6 +116,11 @@ data class LunarUiState(
     day = SimpleDate.today().day,
     month = SimpleDate.today().month,
     year = SimpleDate.today().year,
+  ),
+  val age: AgeState = AgeState(
+    day = SimpleDate.today().day,
+    month = SimpleDate.today().month,
+    year = (SimpleDate.today().year - 26).coerceIn(1900, 2100),
   ),
   val widgetSettings: WidgetSettings = WidgetSettings(),
 )
@@ -102,6 +145,11 @@ class LunarViewModel(application: Application) : AndroidViewModel(application) {
       monthHolidays = extractMonthHolidays(monthDays),
       upcomingHolidays = VietnameseHolidays.getUpcomingHolidays(today, limit = 12),
       converter = ConverterState(day = today.day, month = today.month, year = today.year),
+      age = AgeState(
+        day = today.day,
+        month = today.month,
+        year = (today.year - 26).coerceIn(1900, 2100),
+      ),
       widgetSettings = WidgetPreferences.load(appContext),
     )
   }
@@ -236,6 +284,60 @@ class LunarViewModel(application: Application) : AndroidViewModel(application) {
       val newDay = (day ?: c.day).coerceIn(1, maxD)
       state.copy(
         converter = c.copy(
+          day = newDay,
+          month = newMonth,
+          year = newYear,
+          isLeapMonth = newLeap,
+        )
+      )
+    }
+  }
+
+  fun setAgeInputMode(inputIsSolar: Boolean) {
+    _uiState.update { state ->
+      val currentSolar = state.age.resolveBirthSolar() ?: SimpleDate(2000, 1, 1)
+      val next = if (inputIsSolar) {
+        AgeState(
+          inputIsSolar = true,
+          day = currentSolar.day,
+          month = currentSolar.month,
+          year = currentSolar.year,
+          isLeapMonth = false,
+        )
+      } else {
+        val lunar = LunarCalendar.convertSolar2Lunar(currentSolar)
+        AgeState(
+          inputIsSolar = false,
+          day = lunar.day,
+          month = lunar.month,
+          year = lunar.year,
+          isLeapMonth = lunar.isLeap,
+        )
+      }
+      state.copy(age = next)
+    }
+  }
+
+  fun updateAgeDate(day: Int? = null, month: Int? = null, year: Int? = null, isLeap: Boolean? = null) {
+    _uiState.update { state ->
+      val a = state.age
+      val newYear = (year ?: a.year).coerceIn(1900, 2100)
+      val newMonth = (month ?: a.month).coerceIn(1, 12)
+      val leapOfYear = LunarCalendar.getLeapMonthOfYear(newYear)
+      val newLeap = if (a.inputIsSolar) {
+        false
+      } else {
+        (isLeap ?: a.isLeapMonth) && leapOfYear == newMonth
+      }
+      val maxD = if (a.inputIsSolar) {
+        LunarCalendar.daysInSolarMonth(newYear, newMonth)
+      } else {
+        val first = LunarCalendar.convertLunar2Solar(1, newMonth, newYear, newLeap)
+        if (first != null) LunarCalendar.getLunarMonthLength(first) else 30
+      }
+      val newDay = (day ?: a.day).coerceIn(1, maxD)
+      state.copy(
+        age = a.copy(
           day = newDay,
           month = newMonth,
           year = newYear,

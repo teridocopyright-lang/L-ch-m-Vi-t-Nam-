@@ -5,8 +5,9 @@
     <string name="widget_wide_label">Lịch Âm Chi Tiết (4×2)</string>
     <string name="widget_wide_description">Hiển thị đầy đủ ngày dương/âm, Can Chi, tiết khí và các giờ Hoàng Đạo trong ngày.</string>
     <string name="nav_today">Hôm nay</string>
-    <string name="nav_month">Lịch tháng</string>
+    <string name="nav_month">Tháng</string>
     <string name="nav_converter">Đổi ngày</string>
+    <string name="nav_age">Tính tuổi</string>
     <string name="nav_widget">Widget</string>
     <string name="cd_prev_day">Ngày trước</string>
     <string name="cd_next_day">Ngày sau</string>
