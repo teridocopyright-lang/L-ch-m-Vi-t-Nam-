@@ -38,6 +38,7 @@ import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Block
+import androidx.compose.material.icons.rounded.Cake
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.CheckCircleOutline
 import androidx.compose.material.icons.rounded.DarkMode
@@ -104,6 +105,7 @@ fun TodayScreen(
   onNextDay: () -> Unit,
   onJumpToday: () -> Unit,
   onOpenHolidayDate: (SimpleDate) -> Unit,
+  onOpenAgeTab: () -> Unit,
   onOpenWidgetTab: () -> Unit,
   onSelectVisualStyle: (AppVisualStyle) -> Unit,
   onSelectAppTheme: (AppThemeMode) -> Unit,
@@ -538,16 +540,17 @@ fun TodayScreen(
         }
       }
 
-      // Widget Promo Shortcut Banner
+      // Age Calculator Shortcut Banner
       item {
+        val isMc = LunarTheme.extended.isMinecraft
         Surface(
           modifier = Modifier
             .fillMaxWidth()
-            .testTag("open_widget_promo_card")
-            .clickable(onClick = onOpenWidgetTab),
-          shape = RoundedCornerShape(20.dp),
-          color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.7f),
-          border = BorderStroke(1.dp, LunarTheme.extended.goldAccent.copy(alpha = 0.3f)),
+            .testTag("open_age_promo_card")
+            .clickable(onClick = onOpenAgeTab),
+          shape = RoundedCornerShape(if (isMc) 4.dp else 20.dp),
+          color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
+          border = BorderStroke(if (isMc) 2.dp else 1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.28f)),
         ) {
           Row(
             modifier = Modifier.padding(16.dp),
@@ -556,7 +559,58 @@ fun TodayScreen(
             Box(
               modifier = Modifier
                 .size(44.dp)
-                .clip(RoundedCornerShape(14.dp))
+                .clip(RoundedCornerShape(if (isMc) 2.dp else 14.dp))
+                .background(MaterialTheme.colorScheme.primary),
+              contentAlignment = Alignment.Center,
+            ) {
+              Icon(
+                imageVector = Icons.Rounded.Cake,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onPrimary,
+              )
+            }
+            Spacer(modifier = Modifier.width(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
+              Text(
+                text = "Tính tuổi Âm & Dương",
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+              )
+              Text(
+                text = "Tuổi mụ · Can Chi · Nạp Âm · Sinh nhật",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f),
+              )
+            }
+            Icon(
+              imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+              contentDescription = null,
+              tint = MaterialTheme.colorScheme.onPrimaryContainer,
+            )
+          }
+        }
+      }
+
+      // Widget Promo Shortcut Banner
+      item {
+        val isMc = LunarTheme.extended.isMinecraft
+        Surface(
+          modifier = Modifier
+            .fillMaxWidth()
+            .testTag("open_widget_promo_card")
+            .clickable(onClick = onOpenWidgetTab),
+          shape = RoundedCornerShape(if (isMc) 4.dp else 20.dp),
+          color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.7f),
+          border = BorderStroke(if (isMc) 2.dp else 1.dp, LunarTheme.extended.goldAccent.copy(alpha = 0.3f)),
+        ) {
+          Row(
+            modifier = Modifier.padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+          ) {
+            Box(
+              modifier = Modifier
+                .size(44.dp)
+                .clip(RoundedCornerShape(if (isMc) 2.dp else 14.dp))
                 .background(MaterialTheme.colorScheme.primary),
               contentAlignment = Alignment.Center,
             ) {

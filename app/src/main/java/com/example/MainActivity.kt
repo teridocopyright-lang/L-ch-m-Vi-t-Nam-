@@ -227,6 +227,7 @@ private fun LichAmApp(viewModel: LunarViewModel) {
             onNextDay = { viewModel.shiftSelectedDay(1) },
             onJumpToday = { viewModel.jumpToToday() },
             onOpenHolidayDate = { viewModel.selectDate(it, navigateToToday = false) },
+            onOpenAgeTab = { viewModel.selectTab(AppTab.AGE) },
             onOpenWidgetTab = { viewModel.selectTab(AppTab.WIDGET) },
             onSelectVisualStyle = { style ->
               viewModel.updateAppVisualStyle(style)
